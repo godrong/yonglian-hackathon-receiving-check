@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>收货报告核对 · 演示页面</title>
+<style>
+:root {
+  --ink:#17211f; --muted:#56635f; --line:#dbe3e0; --bg:#eef2f0; --card:#fff;
+  --brand:#0d5c50; --brand-soft:#e3f0ed;
+  --fix:#b3261e; --fix-soft:#fdecea; --todo:#7d4a00; --todo-soft:#fff3dc; --ok:#1b6e3c; --ok-soft:#e5f4ea; --wait:#42525f; --wait-soft:#e9eef2;
+  --hand:"Kaiti SC","STKaiti","KaiTi",cursive;
+  font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif; color:var(--ink); line-height:1.55;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); }
+h1,h2,h3,p,ul,ol { margin:0; padding:0; } ul,ol { list-style:none; }
+button,input,textarea,select { font:inherit; color:inherit; }
+button { cursor:pointer; background:none; border:0; text-align:left; }
+button:disabled { cursor:not-allowed; }
+:focus-visible { outline:3px solid #4aa493; outline-offset:2px; }
+svg { flex:none; }
+
+.top { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; padding:10px 20px; background:var(--brand); color:#fff; }
+.top h1 { font-size:18px; } .top .tag { font-size:13px; padding:2px 8px; border-radius:6px; background:#fff3dc; color:var(--todo); font-weight:600; }
+.top .sp { flex:1; } .top button,.top label { color:#fff; font-size:14px; min-height:36px; display:inline-flex; align-items:center; gap:6px; padding:0 10px; border:1px solid #ffffff66; border-radius:8px; cursor:pointer; }
+.tabs { display:none; }
+.main { display:grid; grid-template-columns:minmax(0,1fr) 390px; gap:24px; max-width:1320px; margin:0 auto; padding:20px; align-items:start; }
+.side { font-size:14px; color:var(--muted); font-weight:600; margin-bottom:8px; }
+.phone { position:sticky; top:76px; } .phone .frame { height:min(760px,calc(100vh - 130px)); overflow-y:auto; background:#f6f8f7; border:8px solid #22302c; border-radius:30px; }
+
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:14px; }
+.card h2 { font-size:17px; } .card h3 { font-size:16px; }
+.muted { color:var(--muted); font-size:14px; }
+.row { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.stack > * + * { margin-top:12px; }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:8px 18px; border-radius:8px; font-weight:600; }
+.btn.p { background:var(--brand); color:#fff; } .btn.o { border:1.5px solid var(--brand); color:var(--brand); background:#fff; } .btn:disabled { background:#c3cecb; color:#46544f; border-color:#c3cecb; }
+.btn.w { width:100%; } .btn.s { min-height:40px; padding:6px 12px; font-size:14px; }
+.link { color:var(--brand); min-height:40px; font-weight:600; font-size:14px; } .link:disabled { color:var(--muted); }
+.b { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:6px; font-size:13px; font-weight:600; white-space:nowrap; }
+.b.fix { color:var(--fix); background:var(--fix-soft); } .b.todo { color:var(--todo); background:var(--todo-soft); } .b.ok { color:var(--ok); background:var(--ok-soft); } .b.wait { color:var(--wait); background:var(--wait-soft); }
+
+.order { display:flex; width:100%; align-items:center; justify-content:space-between; gap:12px; padding:14px 0; border-top:1px solid var(--line); } .order:first-of-type { border-top:0; }
+.order strong { display:block; } .order:hover strong { color:var(--brand); }
+.steps { display:flex; flex-wrap:wrap; gap:6px 18px; font-size:14px; color:var(--muted); margin-top:10px; } .steps li { display:flex; gap:6px; align-items:center; } .steps .on { color:var(--brand); font-weight:700; }
+.steps i { font-style:normal; width:22px; height:22px; border-radius:50%; display:grid; place-items:center; font-size:13px; background:var(--wait-soft); color:var(--wait); } .steps .on i { background:var(--brand); color:#fff; } .steps .done i { background:var(--ok-soft); color:var(--ok); }
+
+table { width:100%; border-collapse:collapse; font-size:15px; } th { text-align:left; font-size:13px; color:var(--muted); font-weight:600; } th,td { padding:9px 8px 9px 0; border-bottom:1px solid var(--line); vertical-align:middle; }
+input[type=text],textarea,select { border:1px solid #98a7a2; border-radius:8px; background:#fff; padding:8px 10px; min-height:42px; width:100%; } table input { max-width:160px; }
+input.warn { border:2px solid #b87400; background:var(--todo-soft); }
+.busy { display:flex; align-items:center; gap:10px; color:var(--brand); font-weight:600; min-height:44px; } .busy::before { content:""; width:18px; height:18px; border-radius:50%; border:3px solid var(--brand-soft); border-top-color:var(--brand); animation:r .8s linear infinite; } @keyframes r { to { transform:rotate(1turn); } } @media (prefers-reduced-motion:reduce) { .busy::before { animation:none; } }
+
+.issue { border:1px solid var(--line); border-radius:10px; padding:14px; } .issue .why { margin-top:6px; }
+.pair { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:12px; } .pair figure { margin:0; min-width:0; } figcaption { font-size:13px; color:var(--muted); margin-bottom:4px; font-weight:600; }
+.paper { position:relative; background:#fdfdfb; border:1px solid #c9d0cc; border-radius:4px; padding:14px; font-size:13px; box-shadow:0 1px 4px #0002; } .paper h4 { margin:0 0 8px; text-align:center; font-size:15px; } .paper dl { margin:0; display:grid; grid-template-columns:auto 1fr; gap:4px 8px; } .paper dt { color:var(--muted); white-space:nowrap; } .paper dd { margin:0; overflow-wrap:anywhere; } .paper .h { font-family:var(--hand); font-size:16px; line-height:1.3; }
+.paper .stamp { display:inline-block; margin-top:8px; color:var(--fix); border:1.5px solid var(--fix); border-radius:4px; padding:0 6px; font-size:12px; }
+mark { background:#ffe0dc; color:#8c1410; font-weight:700; padding:0 3px; border-radius:3px; } mark.same { background:#ffe9b8; color:#5e3a00; } mark.good { background:#d4efdd; color:#12552d; }
+.legend { font-size:13px; margin-top:8px; }
+.decide { display:grid; grid-template-columns:minmax(180px,1fr) 2fr; gap:10px; margin-top:12px; } .decide label { font-size:13px; color:var(--muted); display:block; }
+summary { cursor:pointer; min-height:36px; font-weight:600; align-content:center; } .log li { display:flex; gap:12px; font-size:14px; padding:4px 0; } .log time { color:var(--muted); flex:none; }
+
+.sh { background:var(--brand); color:#fff; padding:20px 18px 16px; } .sh h2 { font-size:20px; } .sh p { font-size:14px; opacity:.9; } .sb { padding:14px; } .sb .card { padding:14px; margin-bottom:12px; } .two { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .empty { padding:60px 24px; text-align:center; color:var(--muted); }
+.msg { border-radius:8px; padding:10px 12px; font-size:14px; } .msg.fix { background:var(--fix-soft); color:#8c1410; } .msg.ok { background:var(--ok-soft); color:#12552d; } .msg.todo { background:var(--todo-soft); color:var(--todo); }
+
+@media (max-width:980px) {
+  .main { grid-template-columns:minmax(0,1fr); padding:12px; } .tabs { display:grid; grid-template-columns:1fr 1fr; background:#fff; border-bottom:1px solid var(--line); } .tabs button { text-align:center; min-height:48px; font-weight:600; color:var(--muted); border-bottom:3px solid transparent; } .tabs .on { color:var(--brand); border-color:var(--brand); }
+  .side { display:none; } body[data-view=qc] .phone,body[data-view=sup] .qc { display:none; } .phone { position:static; } .phone .frame { height:auto; border:0; border-radius:12px; } .top { position:static; padding:10px 12px; } .top .sp { display:none; }
+}
+@media (max-width:560px) {
+  .pair,.decide { grid-template-columns:1fr; } .card { padding:14px; }
+  table.lines,table.lines tbody,table.lines tr { display:block; } table.lines thead { display:none; } table.lines td { display:flex; justify-content:space-between; align-items:center; gap:12px; border:0; padding:4px 0; } table.lines td::before { content:attr(data-l); color:var(--muted); font-size:13px; flex:none; } table.lines tr { border-bottom:1px solid var(--line); padding:8px 0; }
+}
+</style>
+</head>
+<body data-view="qc">
+<header class="top">
+  <h1>收货报告核对</h1><span class="tag">需求原型 · 全部是演示数据 · 识别结果为模拟</span><span class="sp"></span>
+  <button data-a="jump">跳到核对结果</button><button data-a="reset">重置演示</button>
+</header>
+<nav class="tabs" aria-label="切换角色"><button data-a="view" data-v="qc">品控</button><button data-a="view" data-v="sup">供应商</button></nav>
+<main class="main">
+  <section class="qc" aria-label="品控侧"><p class="side">品控侧（手机、电脑都能用）</p><div id="qc"></div></section>
+  <section class="phone" aria-label="供应商侧"><p class="side">供应商侧（微信点开链接看到的）</p><div class="frame" id="sup"></div></section>
+</main>
+<script>
+"use strict";
+// 全部虚构。这是对需求用的原型：规则判断是真的在算，拍照和识别是模拟的。
+const KEY = "receiving-check-prototype-1";
+const report = (no, name, spec, pdate, issue) => ({ kind: "report", no, name, spec, pdate, issue });
+const cert = (no, name, date) => ({ kind: "cert", no, name, date });
+const OLD_CERT = { ...cert("0000123", "青菜", "2026-12-09"), usedOn: "SH-DEMO-000（12-10 到货）" };
+
+function seed() {
+  const L = (name, spec, qty, real, doc, extra = {}) => ({ name, spec, qty, real, pdate: "", doc, old: null, suspect: null, decision: "", note: "", draft: null, ...extra });
+  const done = l => ({ ...l, pdate: l.real });
+  return { view: "qc", open: null, orders: [
+    { id: "SH-DEMO-001", supplier: "示例食品供应商", date: "2026-12-17", scanned: false, sent: false, msg: null, finished: false, log: [],
+      lines: [
+        L("豆瓣酱", "500 克/瓶", "20 箱", "2026-11-20", report("R-DEMO-201", "豆瓣酱", "500 克/瓶", "2026-11-20", "2026-11-22")),
+        L("食用油", "5 升/桶", "10 桶", "2026-11-28", report("R-DEMO-198", "食用油", "5 升/桶", "2026-11-28", "2026-11-30")),
+        L("酱油", "1 升/瓶", "30 瓶", "2026-11-25", report("R-DEMO-077", "酱油", "1 升/瓶", "2025-11-25", "2025-11-27"), {
+          good: report("R-DEMO-205", "酱油", "1 升/瓶", "2026-11-25", "2026-11-27"), bad: report("R-DEMO-180", "酱油", "1 升/瓶", "2026-10-25", "2026-10-27") }),
+        L("面粉", "25 千克/袋", "", "2026-12-01", null, {
+          good: report("R-DEMO-210", "面粉", "25 千克/袋", "2026-12-01", "2026-12-03"), bad: report("R-DEMO-166", "面粉", "25 千克/袋", "2026-11-01", "2026-11-03") }),
+        L("青菜", "散装", "50 千克", "2026-12-16", cert("0000123", "青菜", "2026-12-16"), {
+          good: cert("0000207", "青菜", "2026-12-16"), bad: cert("0000123", "青菜", "2026-12-15") }),
+      ] },
+    { id: "SH-DEMO-002", supplier: "示例粮油供应商", date: "2026-12-16", scanned: true, sent: true, msg: null, finished: false,
+      log: [["12-16 09:10", "品控", "拍了送货单和外包装"], ["12-16 09:20", "品控", "发出补件清单：缺大米的报告"]],
+      lines: [done(L("大米", "25 千克/袋", "12 袋", "2026-12-05", null, {
+        good: report("R-DEMO-190", "大米", "25 千克/袋", "2026-12-05", "2026-12-07"), bad: report("R-DEMO-151", "大米", "25 千克/袋", "2026-11-05", "2026-11-07") }))] },
+    { id: "SH-DEMO-003", supplier: "示例调料供应商", date: "2026-12-15", scanned: true, sent: false, msg: null, finished: true,
+      log: [["12-15 10:02", "品控", "拍了送货单和外包装"], ["12-15 10:05", "系统", "2 个品种都对上了"], ["12-15 10:06", "品控", "确认完成"]],
+      lines: [done(L("食盐", "400 克/袋", "5 箱", "2026-11-02", report("R-DEMO-120", "食盐", "400 克/袋", "2026-11-02", "2026-11-04"))), done(L("白糖", "1 千克/袋", "4 箱", "2026-11-08", report("R-DEMO-133", "白糖", "1 千克/袋", "2026-11-08", "2026-11-10")))] },
+  ] };
+}
+
+let S; try { S = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch { S = seed(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* 存不了也能用，只是刷新后会重来 */ } };
+let busy = "";   // 正在模拟识别的东西
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const now = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+// 认 2026-11-21、2026.11.21、2026/11/21、20261121；不存在的日期返回空
+const toDate = v => { const m = v.trim().match(/^(\d{4})[-./]?(\d{1,2})[-./]?(\d{1,2})$/); if (!m) return ""; const s = `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`, d = new Date(s + "T00:00:00Z"); return !isNaN(d) && d.toISOString().slice(0, 10) === s ? s : ""; };
+const cur = () => S.orders.find(o => o.id === S.open);
+const log = (o, who, text) => o.log.push([now(), who, text]);
+
+// ---------- 核对规则（见 docs/核对规则和测试.md） ----------
+function check(line, doc = line.doc) {
+  if (!line.pdate) return { level: "wait", tag: "待拍外包装", why: "" };
+  if (!doc) return { level: "fix", tag: "缺报告", rule: "R1", why: `没找到生产日期 ${line.pdate} 的报告。`, ask: `请补生产日期 ${line.pdate} 的检验报告` };
+  if (doc.kind === "report" && doc.pdate !== line.pdate)
+    return { level: "fix", tag: "日期不符", rule: "R2", why: `外包装上是 ${line.pdate}，报告上是 ${doc.pdate}。`, ask: `交来的报告是 ${doc.pdate} 生产的，请换成 ${line.pdate} 这一批的` };
+  if (doc.kind === "cert" && doc.no === OLD_CERT.no && doc.date !== OLD_CERT.date)
+    return { level: "fix", tag: "疑似重复使用", rule: "R4", why: `编号 ${doc.no} 以前交过，那次的开具日期是 ${OLD_CERT.date}，这次是 ${doc.date}。`, ask: `合格证编号 ${doc.no} 以前用过，请交这一批的合格证` };
+  return { level: "ok", tag: "对上", why: "" };
+}
+const rank = l => l.suspect ? 0 : check(l).rule === "R2" ? 1 : 2;
+const problems = o => o.lines.filter(l => check(l).level === "fix" && !l.decision);
+const undecided = o => o.lines.filter(l => l.suspect && !l.decision);
+function status(o) {
+  if (o.finished) return ["ok", "已完成"];
+  if (!o.scanned) return ["wait", "待收货"];
+  if (o.lines.some(l => !l.pdate)) return ["todo", "核对中"];
+  if (problems(o).length) return o.sent ? ["fix", "待供应商补件"] : ["todo", "核对中"];
+  return ["todo", "待品控确认"];
+}
+
+// ---------- 小零件 ----------
+const ICON = { ok: '<path d="M4 12l5 5L20 6"/>', fix: '<path d="M12 7v6M12 17h.01"/><circle cx="12" cy="12" r="10"/>', todo: '<circle cx="12" cy="12" r="10"/><path d="M12 7v5l3 2"/>', wait: '<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/>' };
+const badge = (lv, t) => `<span class="b ${lv}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[lv]}</svg>${esc(t)}</span>`;
+const mk = (v, c) => c == null ? esc(v) : `<mark class="${c}">${esc(v)}</mark>`;   // c 为空串是红色
+function paper(d, hl = {}) {
+  return d.kind === "report"
+    ? `<div class="paper"><h4>出厂检验报告</h4><dl><dt>报告编号</dt><dd>${mk(d.no, hl.no)}</dd><dt>产品名称</dt><dd>${esc(d.name)}</dd><dt>规格</dt><dd>${esc(d.spec)}</dd><dt>生产日期</dt><dd>${mk(d.pdate, hl.date)}</dd><dt>签发日期</dt><dd>${esc(d.issue)}</dd><dt>检验结论</dt><dd>合格</dd></dl><span class="stamp">演示样本</span></div>`
+    : `<div class="paper"><h4>承诺达标合格证</h4><dl><dt>编号</dt><dd>${mk(d.no, hl.no)}</dd><dt>产品名称</dt><dd class="h">${esc(d.name)}</dd><dt>承诺依据</dt><dd>自我检测</dd><dt>签名</dt><dd class="h">示例签名</dd><dt>开具日期</dt><dd class="h">${mk(d.date, hl.date)}</dd></dl><span class="stamp">演示样本</span></div>`;
+}
+const pack = (l, c) => `<div class="paper"><h4>外包装标签</h4><dl><dt>品名</dt><dd>${esc(l.name)}</dd><dt>规格</dt><dd>${esc(l.spec)}</dd><dt>生产日期</dt><dd>${mk(l.pdate, c)}</dd></dl><span class="stamp">演示样本</span></div>`;
+const fig = (cap, body) => `<figure><figcaption>${esc(cap)}</figcaption>${body}</figure>`;
+
+function compare(l, r) {
+  if (r.rule === "R1") return `<div class="pair">${fig("品控拍的外包装", pack(l, "same"))}${fig("报告库里", `<div class="paper"><p>没有这个生产日期的报告</p></div>`)}</div>`;
+  if (r.rule === "R2") return `<div class="pair">${fig("品控拍的外包装", pack(l, ""))}${fig("供应商交的报告", paper(l.doc, { date: "" }))}</div>`;
+  if (r.rule === "R4") return dup(l.doc);
+  return "";
+}
+const dup = d => `<div class="pair">${fig("以前交的 · " + OLD_CERT.usedOn, paper(OLD_CERT, { no: "same", date: "" }))}${fig("这次交的", paper(d, { no: "same", date: "" }))}</div><p class="legend"><mark class="same">黄色</mark> 两张相同　<mark>红色</mark> 两张不同。系统只提示疑点，是不是有问题由品控判断。</p>`;
+
+// ---------- 品控侧 ----------
+function qcList() {
+  const n = o => { const k = o.scanned && !o.finished ? problems(o).length : 0; return k ? `，${k} 个要处理` : ""; };
+  return `<div class="card"><h2>到货列表</h2><p class="muted">先点第一单，从收货开始走一遍。</p>${S.orders.map(o => { const [lv, t] = status(o); return `<button class="order" data-a="open" data-id="${o.id}"><span><strong>${o.id}　${esc(o.supplier)}</strong><span class="muted">${o.date} 到货${o.scanned ? `，${o.lines.length} 个品种` : ""}${n(o)}</span></span>${badge(lv, t)}</button>`; }).join("")}</div>`;
+}
+function qcOrder(o) {
+  const shot = o.lines.every(l => l.pdate), qtyOk = o.lines.every(l => l.qty), bad = problems(o), [lv, t] = status(o);
+  const step = !o.scanned || !qtyOk ? 1 : !shot ? 2 : bad.length ? 3 : 4, at = o.finished ? 5 : step;
+  const steps = ["拍送货单", "拍外包装", "看核对结果", "确认完成"].map((s, i) => `<li class="${i + 1 === at ? "on" : i + 1 < at ? "done" : ""}"${i + 1 === at ? ' aria-current="step"' : ""}><i>${i + 1 < at ? "✓" : i + 1}</i>${s}</li>`).join("");
+  let h = `<button class="link" data-a="back">‹ 返回到货列表</button><div class="card"><div class="row"><div><h2>${o.id}</h2><p class="muted">${esc(o.supplier)}，${o.date} 到货</p></div>${badge(lv, t)}</div><ol class="steps">${steps}</ol></div>`;
+
+  // 先放要处理的，收货明细放后面
+  const receive = `<div class="card stack"><h2>${shot ? "收货明细" : o.scanned ? "商品清单" : "拍送货单"}</h2>${!o.scanned
+    ? `${busy === "slip" ? `<p class="busy" role="status">正在识别送货单（模拟）</p>` : `<p>对着送货单拍一张，系统会列出商品，不用打字。</p><button class="btn p" data-a="slip">拍送货单（用演示样本）</button>`}`
+    : `${!qtyOk ? `<p class="msg todo">面粉的数量被印章压住了，看不清。系统不会猜，请看着原单填上（演示时填 8 袋）。</p>` : !shot ? `<p>每个品种、每个生产日期拍一张外包装。日期认错了可以直接改。</p>` : ""}
+      ${o.lines.some(l => l.pbad) ? `<p class="msg todo" role="alert">日期没看懂，已恢复成原来的。请按"2026-11-21"这样填。</p>` : ""}
+      <table class="lines"><thead><tr><th>品名</th><th>规格</th><th>数量</th><th>外包装日期</th></tr></thead><tbody>${o.lines.map((l, i) => `<tr><td data-l="品名"><strong>${esc(l.name)}</strong></td><td data-l="规格">${esc(l.spec)}</td><td data-l="数量">${l.qty && !l.qtyAsk ? esc(l.qty) : `<input type="text" class="${l.qty ? "" : "warn"}" data-c="qty" data-i="${i}" value="${esc(l.qty)}" placeholder="？" aria-label="${esc(l.name)}的数量" ${o.finished ? "disabled" : ""}>`}</td><td data-l="外包装日期">${l.pdate ? `<input type="text" inputmode="numeric" class="${l.pbad ? "warn" : ""}" data-c="pdate" data-i="${i}" value="${esc(l.pdate)}" aria-label="${esc(l.name)}的外包装日期，年-月-日" ${o.finished || l.suspect && l.decision ? "disabled" : ""}>` : busy === "pack" + i ? `<span class="busy" role="status">识别中</span>` : `<button class="btn o s" data-a="pack" data-i="${i}" ${qtyOk ? "" : "disabled"}>拍外包装</button>`}</td></tr>`).join("")}</tbody></table>
+      ${!shot ? `<button class="link" data-a="packAll" ${qtyOk ? "" : "disabled"}>演示用：一次拍完</button>` : ""}`}</div>`;
+
+  if (o.scanned && shot) {
+    const good = o.lines.filter(l => check(l).level === "ok"), show = o.lines.map((l, i) => [l, i]).filter(([l]) => check(l).level === "fix" || l.suspect).sort(([a], [b]) => rank(a) - rank(b));   // 疑似重复使用最要紧，排最前
+    h += `<div class="card stack"><h2>${show.length ? `${bad.length ? `${bad.length} 个要处理` : "都补齐了"}，${good.length} 个对上` : "全部对上"}</h2>
+      ${show.map(([l, i]) => issue(o, l, i)).join("")}
+      <details ${show.length ? "" : "open"}><summary>对上的 ${good.length} 个</summary><ul>${good.map(l => `<li class="row" style="padding:6px 0"><span>${esc(l.name)} <span class="muted">${l.doc.kind === "cert" ? "合格证 " + l.doc.no + "，开具日期 " + l.doc.date : "报告 " + l.doc.no + "，生产日期 " + l.doc.pdate}</span></span>${badge("ok", "对上")}</li>`).join("")}</ul></details>
+      </div>`;
+    if (bad.length) h += urge(o, bad);
+    h += finish(o);
+  }
+  h += receive;
+  if (o.log.length) h += `<div class="card"><h2>处理记录</h2><ul class="log">${o.log.map(([a, w, x]) => `<li><time>${a}</time><span><b>${w}</b> ${esc(x)}</span></li>`).join("")}</ul></div>`;
+  return h;
+}
+function issue(o, l, i) {
+  const r = check(l), open = r.level === "fix";
+  const head = `<div class="row"><h3>${esc(l.name)}</h3>${l.decision ? badge("ok", l.decision) : open ? badge("fix", r.tag) : badge("todo", "已换新证，待确认")}</div>`;
+  const body = open ? `<p class="why">${r.why}</p>${compare(l, r)}` : `<p class="why">供应商补交了新的合格证 ${l.doc.no}，编号没有用过。原来那张的疑点还要写明怎么处理。</p>${l.old ? `<details><summary>看原来的疑点</summary>${dup(l.old)}</details>` : ""}`;
+  const opts = open ? ["已核实，没有问题", "上报处理"] : ["已换新证，原证作废", "上报处理"];
+  const dec = l.suspect && !o.finished && !l.decision ? `<div class="decide"><div><label for="dec${i}">处理结论</label><select id="dec${i}" data-c="pick" data-i="${i}"><option value="">请选择</option>${opts.map(x => `<option ${l.pick === x ? "selected" : ""}>${x}</option>`).join("")}</select></div><div><label for="note${i}">依据，一句话</label><input type="text" id="note${i}" data-c="note" data-i="${i}" value="${esc(l.note)}" placeholder="比如：已电话核实"></div></div><p style="margin-top:10px"><button class="btn o s" data-a="decide" data-i="${i}">保存结论</button> <span class="muted" id="err${i}" role="alert"></span></p>` : l.decision ? `<p class="muted why">依据：${esc(l.note)}</p>` : "";
+  return `<div class="issue">${head}${body}${dec}</div>`;
+}
+const autoMsg = (o, bad) => `您好，${o.date} 送来的货（${o.id}）还差 ${bad.length} 份材料：\n${bad.map((l, i) => `${i + 1}. ${l.name}：${check(l).ask}。`).join("\n")}\n请点链接拍照补交，谢谢。`;
+function urge(o, bad) {
+  return `<div class="card stack"><h2>${o.sent ? "已发给供应商，等补交" : "向供应商要材料"}</h2>${o.sent
+    ? `<p>供应商补交后，这里会自动更新。</p><button class="btn o" data-a="view" data-v="sup">去看供应商页面</button>`
+    : `<p class="muted">内容已经写好，可以改。</p><textarea rows="${bad.length + 3}" data-c="msg" aria-label="发给供应商的内容">${esc(o.msg ?? autoMsg(o, bad))}</textarea><button class="btn p" data-a="send">发给供应商（模拟）</button>`}</div>`;
+}
+function finish(o) {
+  if (o.finished) return `<div class="card"><h2>已完成</h2><p class="muted">材料和处理记录已归档，迎审时可以按这一单查。</p></div>`;
+  const left = [problems(o).length && `还有 ${problems(o).length} 个品种没处理好`, undecided(o).length && `还有 ${undecided(o).length} 个疑点没写结论`].filter(Boolean);
+  return `<div class="card stack"><h2>确认完成</h2>${left.length ? `<p>${left.join("，")}。</p>` : `<p>材料都对上了，疑点都有结论。</p>`}<button class="btn p" data-a="finish" ${left.length ? "disabled" : ""}>确认完成</button></div>`;
+}
+
+// ---------- 供应商侧 ----------
+function supplier() {
+  const o = cur();
+  if (!o || !o.sent) return `<div class="empty"><p><b>还没有补件请求</b></p><p>品控点"发给供应商"之后，供应商在这里看到要补的材料。</p></div>`;
+  const need = o.lines.map((l, i) => [l, i]).filter(([l]) => check(l).level === "fix" && !l.decision), ready = need.filter(([l]) => l.draft && check(l, l.draft).level === "ok");
+  return `<div class="sh"><h2>${need.length ? `还要补 ${need.length} 份材料` : "材料都收到了"}</h2><p>${esc(o.supplier)}，${o.date} 送货</p></div><div class="sb">${need.length
+    ? need.map(([l, i]) => supItem(l, i)).join("") + `<button class="btn p w" data-a="submit" ${ready.length ? "" : "disabled"}>${ready.length ? `提交 ${ready.length} 份` : "请先拍照上传"}</button>${ready.length && ready.length < need.length ? `<p class="muted" style="margin-top:8px">没准备好的可以晚点再补，链接一直能用。</p>` : ""}`
+    : `<div class="card"><p>${o.finished ? "品控已确认完成，不用再处理。" : "等品控确认，有问题会再通知您。"}</p></div>`}</div>`;
+}
+function supItem(l, i) {
+  const r = check(l), d = l.draft, c = d && check(l, d);
+  return `<div class="card stack"><h3>${esc(l.name)} <span class="muted">${esc(l.spec)}</span></h3><p>${r.ask}。</p>${busy === "doc" + i ? `<p class="busy" role="status">正在识别（模拟）</p>`
+    : d ? `${paper(d, { date: c.level === "ok" ? "good" : c.rule === "R2" ? "" : null, no: c.rule === "R4" ? "" : null })}${c.level === "ok" ? `<p class="msg ok">对上了。请核对一下图上的内容，没问题就提交。</p>` : `<p class="msg fix">${c.rule === "R2" ? `这份是 ${d.pdate} 生产的，要的是 ${l.pdate} 的。请重新拍。` : `编号 ${d.no} 以前用过，请换这一批的合格证。`}</p>`}<button class="btn o w" data-a="redo" data-i="${i}">重新拍</button>`
+    : `<div class="two"><button class="btn p s" data-a="doc" data-i="${i}" data-k="good">拍照（交对的）</button><button class="btn o s" data-a="doc" data-i="${i}" data-k="bad">拍照（交错的）</button></div>`}</div>`;
+}
+
+// ---------- 渲染和操作 ----------
+function render() {
+  const a = document.activeElement, key = a && a.dataset && (a.dataset.a || a.dataset.c) ? ["a", "c", "i", "id", "k"].filter(k => a.dataset[k] != null).map(k => `[data-${k}="${a.dataset[k]}"]`).join("") : "";
+  const o = cur();
+  $("qc").innerHTML = o ? qcOrder(o) : qcList();
+  $("sup").innerHTML = supplier();
+  document.body.dataset.view = S.view;
+  document.querySelectorAll(".tabs button").forEach(b => { const on = b.dataset.v === S.view; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+  if (key) document.querySelector(key)?.focus({ preventScroll: true });
+  save();
+}
+let job = 0;
+function pretend(what, done, ms = 700) { const id = ++job; busy = what; render(); setTimeout(() => { if (id !== job) return; busy = ""; done(); render(); }, ms); }
+const mark = l => { if (check(l).rule === "R4" && !l.suspect) { l.suspect = "R4"; l.old = l.doc; } };
+const shoot = (o, l) => { l.pdate = l.real; mark(l); if (o.lines.every(x => x.pdate)) { log(o, "品控", "拍完外包装"); log(o, "系统", `${o.lines.filter(x => check(x).level === "ok").length} 个对上，${problems(o).length} 个要处理`); } };
+
+const ACT = {
+  open: d => { S.open = d.id; scrollTo(0, 0); }, back: () => { S.open = null; scrollTo(0, 0); },
+  view: d => { S.view = d.v; scrollTo(0, 0); },
+  reset: () => { job++; busy = ""; S = seed(); scrollTo(0, 0); },
+  jump: () => { job++; busy = ""; S = seed(); S.open = "SH-DEMO-001"; const o = cur(); o.scanned = true; o.lines[3].qty = "8 袋"; o.lines[3].qtyAsk = true; log(o, "品控", "拍了送货单，识别出 5 个品种"); o.lines.forEach(l => shoot(o, l)); scrollTo(0, 0); },
+  slip: () => { const o = cur(); pretend("slip", () => { o.scanned = true; o.lines.forEach(l => { if (!l.qty) l.qtyAsk = true; }); log(o, "品控", `拍了送货单，识别出 ${o.lines.length} 个品种`); }); },
+  pack: d => { const o = cur(), l = o.lines[d.i]; pretend("pack" + d.i, () => shoot(o, l)); },
+  packAll: () => { const o = cur(); o.lines.filter(l => !l.pdate).forEach(l => shoot(o, l)); scrollTo(0, 0); },
+  send: () => { const o = cur(), bad = problems(o); o.sent = true; log(o, "品控", `发出补件清单：${bad.map(l => l.name).join("、")}`); },
+  doc: d => { const l = cur().lines[d.i]; pretend("doc" + d.i, () => { l.draft = { ...l[d.k] }; }); },
+  redo: d => { cur().lines[d.i].draft = null; },
+  submit: () => { const o = cur(), got = o.lines.filter(l => l.draft && check(l).level === "fix" && check(l, l.draft).level === "ok"); got.forEach(l => { l.doc = l.draft; l.draft = null; l.pick = ""; }); log(o, "供应商", `补交了：${got.map(l => l.name).join("、")}`); },
+  decide: d => { const o = cur(), l = o.lines[d.i]; if (!l.pick || !l.note.trim()) { $("err" + d.i).textContent = "请选结论，并写一句依据。"; return false; } l.decision = l.pick; log(o, "品控", `${l.name}：${l.decision}。${l.note}`); },
+  finish: () => { const o = cur(); if (problems(o).length || undecided(o).length) return; o.finished = true; log(o, "品控", "确认完成"); },
+};
+let dirty = false, down = false;
+const flush = () => { if (dirty && !down) { dirty = false; render(); } };
+document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b || b.disabled) return; dirty = false; if (ACT[b.dataset.a](b.dataset) !== false) render(); });
+document.addEventListener("input", e => {
+  const { c, i } = e.target.dataset, o = cur(); if (!c || !o) return; const v = e.target.value, l = o.lines[i];
+  if (c === "msg") o.msg = v; else if (c === "pdate") { const d = toDate(v); l.pbad = !d; if (d) { l.pdate = d; mark(l); if (!o.sent) o.msg = null; } } else l[c] = v;
+  dirty = true; save();
+});
+// 输入框离开后再刷新，避免打断输入，也避免刚点下的按钮被换掉
+document.addEventListener("pointerdown", () => { down = true; }, true);
+for (const ev of ["pointerup", "pointercancel"]) document.addEventListener(ev, () => { down = false; setTimeout(flush, 60); }, true);
+document.addEventListener("focusout", e => { if (e.target.dataset.c) setTimeout(flush, 60); });
+render();
+</script>
+</body>
+</html>
